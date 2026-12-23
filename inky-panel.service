@@ -1,0 +1,16 @@
+[Unit]
+Description=Weather, calendar and album art e-ink panel
+After=network-online.target
+Wants=network-online.target
+Conflicts=inkypi.service
+
+[Service]
+User=colby
+WorkingDirectory=/home/colby/inky-panel
+ExecStart=/home/colby/inky-panel/venv/bin/python /home/colby/inky-panel/panel.py
+Restart=always
+RestartSec=30
+MemoryMax=250M
+
+[Install]
+WantedBy=multi-user.target

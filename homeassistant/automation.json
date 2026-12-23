@@ -1,0 +1,73 @@
+{
+    "alias": "InkyPi01 panel - publish weather and music",
+    "description": "Sends the forecast and Colby's Office Sonos state to the e-ink panel over MQTT.",
+    "mode": "queued",
+    "max": 10,
+    "triggers": [
+        {
+            "trigger": "state",
+            "entity_id": "media_player.sonos_garage",
+            "id": "media"
+        },
+        {
+            "trigger": "time_pattern",
+            "minutes": "5",
+            "id": "weather"
+        },
+        {
+            "trigger": "homeassistant",
+            "event": "start",
+            "id": "start"
+        }
+    ],
+    "actions": [
+        {
+            "if": [
+                {
+                    "condition": "template",
+                    "value_template": "{{ trigger.id | default('manual') != 'weather' }}"
+                }
+            ],
+            "then": [
+                {
+                    "action": "mqtt.publish",
+                    "data": {
+                        "topic": "inkypi01/media",
+                        "retain": true,
+                        "qos": "1",
+                        "payload": "{% set e = 'media_player.sonos_garage' %}{{ {'state': states(e), 'album': state_attr(e,'media_album_name'), 'artist': state_attr(e,'media_artist'), 'title': state_attr(e,'media_title'), 'art': state_attr(e,'entity_picture')} | to_json }}"
+                    }
+                }
+            ]
+        },
+        {
+            "if": [
+                {
+                    "condition": "template",
+                    "value_template": "{{ trigger.id | default('manual') != 'media' }}"
+                }
+            ],
+            "then": [
+                {
+                    "action": "weather.get_forecasts",
+                    "target": {
+                        "entity_id": "weather.home"
+                    },
+                    "data": {
+                        "type": "daily"
+                    },
+                    "response_variable": "fc"
+                },
+                {
+                    "action": "mqtt.publish",
+                    "data": {
+                        "topic": "inkypi01/weather",
+                        "retain": true,
+                        "qos": "1",
+                        "payload": "{% set ns = namespace(d=[]) %}{% for f in fc['weather.home'].forecast[:2] %}{% set ns.d = ns.d + [{'condition': f.condition, 'high': f.temperature, 'low': f.templow | default(none), 'precip': f.precipitation | default(none)}] %}{% endfor %}{{ {'days': ns.d} | to_json }}"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,9 @@
+{
+  "timezone": "America/Detroit",
+  "ha_url": "http://homeassistant.example:8123",
+  "calendars": ["https://example.com/private-calendar.ics"],
+  "settle_seconds": 10,
+  "linger_seconds": 300,
+  "saturation": 0.5,
+  "mqtt": {"host": "homeassistant.example", "port": 1883, "username": "inkypi01", "password": "CHANGE_ME"}
+}
